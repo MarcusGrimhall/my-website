@@ -1,6 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Send, User, Bot, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, Send, User, Sparkles, ArrowUpRight } from "lucide-react";
+import { findAnswer, suggestedEntries } from "../lib/retrieval";
+import type { KnowledgeLink } from "../data/knowledge";
 import "./ChatInterface.css";
 
 interface Message {
@@ -8,6 +11,7 @@ interface Message {
     text: string;
     sender: "user" | "bot";
     timestamp: Date;
+    links?: KnowledgeLink[];
 }
 
 interface ChatInterfaceProps {
@@ -18,77 +22,100 @@ interface ChatInterfaceProps {
     embedded?: boolean;
 }
 
+const NO_ANSWER =
+    "I don't have anything on that yet. Try asking about my background, skills, experience, projects, or how to get in touch.";
+
+const WELCOME =
+    "Ask me about Marcus - his background, skills, experience or projects. Answers come from a small knowledge base he wrote himself, so this never makes things up.";
+
+/** Small delay before answering; instant replies read as broken. */
+const THINKING_MS = 320;
+
 const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfaceProps) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState("");
     const [isTyping, setIsTyping] = useState(false);
+    const [hasAsked, setHasAsked] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const timeoutRef = useRef<number | null>(null);
 
-    useEffect(() => {
-        if (initialMessage) {
-            addMessage(initialMessage, "user");
-            // Simulate bot response
+    const addMessage = useCallback(
+        (text: string, sender: "user" | "bot", links?: KnowledgeLink[]) => {
+            setMessages((prev) => [
+                ...prev,
+                {
+                    id: `${Date.now()}-${prev.length}`,
+                    text,
+                    sender,
+                    timestamp: new Date(),
+                    links,
+                },
+            ]);
+        },
+        []
+    );
+
+    const ask = useCallback(
+        (question: string) => {
+            const trimmed = question.trim();
+            if (!trimmed) return;
+
+            setHasAsked(true);
+            addMessage(trimmed, "user");
             setIsTyping(true);
-            setTimeout(() => {
-                addMessage("Hej! Kul att du vill prata UX. Vad funderar du på?", "bot");
+
+            if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+            timeoutRef.current = window.setTimeout(() => {
+                const result = findAnswer(trimmed);
+                if (result) {
+                    addMessage(result.entry.answer, "bot", result.entry.links);
+                } else {
+                    addMessage(NO_ANSWER, "bot");
+                }
                 setIsTyping(false);
-            }, 1500);
-        }
-    }, [initialMessage]);
+            }, THINKING_MS);
+        },
+        [addMessage]
+    );
+
+    // Greeting on mount, then any question passed in from outside.
+    useEffect(() => {
+        addMessage(WELCOME, "bot");
+        if (initialMessage) ask(initialMessage);
+        // Intentionally runs once.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
-        scrollToBottom();
+        return () => {
+            if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+        };
+    }, []);
+
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }, [messages, isTyping]);
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
-
-    const addMessage = (text: string, sender: "user" | "bot") => {
-        const newMessage: Message = {
-            id: Date.now().toString(),
-            text,
-            sender,
-            timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, newMessage]);
-    };
-
-    const handleSendMessage = (e?: React.FormEvent) => {
-        e?.preventDefault();
-        if (!inputValue.trim()) return;
-
-        addMessage(inputValue, "user");
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        ask(inputValue);
         setInputValue("");
-        setIsTyping(true);
-
-        // Simulate bot response
-        setTimeout(() => {
-            const responses = [
-                "Det är en intressant fråga! Inom UX är användarens behov alltid i fokus.",
-                "Absolut, designsystem är nyckeln till skalbarhet.",
-                "Jag har arbetat mycket med just det på Volvo Group.",
-                "Vill du se några case som berör detta?",
-            ];
-            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-            addMessage(randomResponse, "bot");
-            setIsTyping(false);
-        }, 2000);
     };
+
+    const suggestions = suggestedEntries();
 
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.98, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            exit={{ opacity: 0, scale: 0.98, y: 16 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
             className={embedded ? "chat-interface chat-interface-embedded" : "chat-interface"}
         >
-            {/* Blurred chat content beneath the overlay */}
-            <div className="chat-blur-wrapper">
+            <div className="chat-body">
                 <header className="chat-header">
                     {onBack ? (
-                        <button onClick={onBack} className="chat-back-btn" aria-label="Tillbaka">
+                        <button onClick={onBack} className="chat-back-btn" aria-label="Back">
                             <ArrowLeft size={20} />
                             <span>Back</span>
                         </button>
@@ -97,17 +124,17 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
                     )}
                     <div className="chat-header-title">
                         <Sparkles className="chat-header-icon" size={18} />
-                        <span>Marcus's twin</span>
+                        <span>Ask about Marcus</span>
                     </div>
                     <div className="chat-header-spacer" />
                 </header>
 
-                <div className="chat-messages">
-                    <AnimatePresence>
+                <div className="chat-messages" role="log" aria-live="polite">
+                    <AnimatePresence initial={false}>
                         {messages.map((msg) => (
                             <motion.div
                                 key={msg.id}
-                                initial={{ opacity: 0, y: 10 }}
+                                initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 className={`chat-message ${msg.sender === "user" ? "user-message" : "bot-message"}`}
                             >
@@ -115,13 +142,32 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
                                     {msg.sender === "user" ? (
                                         <User size={16} />
                                     ) : (
-                                        <img src="/placeholder.svg" alt="Marcus AI" className="w-full h-full object-cover rounded-full" />
+                                        <Sparkles size={16} />
                                     )}
                                 </div>
                                 <div className="message-content">
                                     <p>{msg.text}</p>
+
+                                    {msg.links && msg.links.length > 0 && (
+                                        <div className="message-links">
+                                            {msg.links.map((link) => (
+                                                <Link
+                                                    key={link.to}
+                                                    to={link.to}
+                                                    className="message-link"
+                                                >
+                                                    {link.label}
+                                                    <ArrowUpRight size={13} />
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    )}
+
                                     <span className="message-time">
-                                        {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                        {msg.timestamp.toLocaleTimeString([], {
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                        })}
                                     </span>
                                 </div>
                             </motion.div>
@@ -130,12 +176,12 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
 
                     {isTyping && (
                         <motion.div
-                            initial={{ opacity: 0, y: 10 }}
+                            initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             className="chat-message bot-message"
                         >
                             <div className="message-avatar">
-                                <img src="/placeholder.svg" alt="Marcus AI" className="w-full h-full object-cover rounded-full" />
+                                <Sparkles size={16} />
                             </div>
                             <div className="message-content typing-indicator">
                                 <span></span>
@@ -144,46 +190,45 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
                             </div>
                         </motion.div>
                     )}
+
                     <div ref={messagesEndRef} />
                 </div>
 
+                {!hasAsked && suggestions.length > 0 && (
+                    <div className="chat-suggestions">
+                        {suggestions.map((entry) => (
+                            <button
+                                key={entry.id}
+                                type="button"
+                                className="chat-suggestion"
+                                onClick={() => ask(entry.questions[0] ?? entry.title)}
+                            >
+                                {entry.title}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
                 <footer className="chat-input-area">
-                    <form onSubmit={handleSendMessage} className="chat-input-form">
+                    <form onSubmit={handleSubmit} className="chat-input-form">
                         <input
                             type="text"
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
-                            placeholder="Skriv ett meddelande..."
+                            placeholder="Ask a question..."
                             className="chat-input-field"
+                            aria-label="Ask a question"
                         />
-                        <button type="submit" className="chat-send-btn" disabled={!inputValue.trim()}>
+                        <button
+                            type="submit"
+                            className="chat-send-btn"
+                            disabled={!inputValue.trim()}
+                            aria-label="Send"
+                        >
                             <Send size={20} />
                         </button>
                     </form>
                 </footer>
-            </div>
-
-            {/* Coming Soon overlay */}
-            <div className="chat-coming-soon-overlay">
-                <motion.div
-                    className="chat-coming-soon-card"
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                >
-                    <Sparkles className="coming-soon-icon" size={32} />
-                    <h2 className="coming-soon-title">Coming Soon</h2>
-                    <p className="coming-soon-subtitle">
-                        Marcus's AI twin is currently in training.<br />
-                        Check back soon!
-                    </p>
-                    {onBack && (
-                        <button onClick={onBack} className="coming-soon-back-btn">
-                            <ArrowLeft size={16} />
-                            Go back
-                        </button>
-                    )}
-                </motion.div>
             </div>
         </motion.div>
     );

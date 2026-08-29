@@ -23,11 +23,12 @@ const AboutPage = () => {
           >
             <p className="about-chat-label">Ask me anything</p>
             <h2 className="about-chat-heading">
-              Talk to my <span className="text-gradient">digital twin</span>
+              Search my <span className="text-gradient">background</span>
             </h2>
             <p className="about-chat-text">
-              A chatbot trained on my background, so you can ask about my work
-              without waiting for a reply.
+              Ask a question and this will find the closest thing I've written
+              about it. It runs in your browser and only ever quotes me, so it
+              will tell you when it doesn't know rather than invent an answer.
             </p>
           </motion.div>
 

@@ -249,106 +249,70 @@
     background-color: var(--muted);
 }
 
-/* ── Coming Soon Overlay ── */
+/* ── Chat body, links and starter questions ── */
 
-/* The chat UI sits inside this wrapper and gets blurred */
-.chat-blur-wrapper {
+/* Layout container for the chat itself */
+.chat-body {
     position: absolute;
     inset: 0;
     display: flex;
     flex-direction: column;
-    filter: blur(8px);
-    /* prevent any text from being selectable through the blur */
-    user-select: none;
-    pointer-events: none;
-    /* slight darkening so text is even harder to read */
-    opacity: 0.45;
 }
 
-/* Full-screen overlay sitting on top of the blurred content */
-.chat-coming-soon-overlay {
-    position: absolute;
-    inset: 0;
+/* Links attached to an answer */
+.message-links {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;
-    /* subtle dark vignette to help the card pop */
-    background: radial-gradient(ellipse at center, transparent 30%, rgba(4, 20, 22, 0.55) 100%);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.625rem;
 }
 
-/* Glassmorphism card */
-.chat-coming-soon-card {
-    display: flex;
-    flex-direction: column;
+.message-link {
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
-    padding: 2.5rem 3rem;
-    border-radius: 1.5rem;
-    background: rgba(12, 74, 82, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05);
-    text-align: center;
-    max-width: 360px;
-    width: 90%;
-}
-
-.coming-soon-icon {
+    gap: 0.25rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background-color: rgba(139, 124, 246, 0.1);
     color: var(--primary);
-    filter: drop-shadow(0 0 10px rgba(11, 193, 163, 0.5));
-    animation: pulse-glow 2.5s ease-in-out infinite;
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-@keyframes pulse-glow {
-
-    0%,
-    100% {
-        opacity: 1;
-        filter: drop-shadow(0 0 8px rgba(11, 193, 163, 0.4));
-    }
-
-    50% {
-        opacity: 0.75;
-        filter: drop-shadow(0 0 18px rgba(11, 193, 163, 0.8));
-    }
+.message-link:hover {
+    background-color: rgba(139, 124, 246, 0.2);
+    border-color: var(--primary);
 }
 
-.coming-soon-title {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 700;
-    font-family: var(--font-heading);
-    color: var(--foreground);
-    letter-spacing: 0.02em;
-}
-
-.coming-soon-subtitle {
-    margin: 0;
-    font-size: 0.95rem;
-    color: var(--muted-foreground);
-    line-height: 1.6;
-}
-
-.coming-soon-back-btn {
+/* Starter questions, shown until the visitor asks something */
+.chat-suggestions {
     display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-    padding: 0.6rem 1.4rem;
-    border-radius: 2rem;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0 1.5rem 0.75rem;
 }
 
-.coming-soon-back-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
+.chat-suggestion {
+    padding: 0.4375rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.chat-suggestion:hover {
+    border-color: var(--primary);
+    background-color: rgba(139, 124, 246, 0.1);
     color: var(--foreground);
-    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.chat-suggestion:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
 }
