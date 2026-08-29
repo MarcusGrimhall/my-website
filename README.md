@@ -2,8 +2,51 @@
 
 Personal website by Marcus Grimhall.
 
-Starting from scratch with [Lovable](https://lovable.dev).
+## Stack
 
-## Status
+Vite 5 · React 18 · TypeScript · Tailwind 3 · shadcn/ui · framer-motion · React Router 6
 
-Not built yet — this repo is the starting point.
+## Getting started
+
+The app lives in `frontend/`.
+
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:8080
+npm run build    # production build into frontend/dist
+npm run lint
+npm run test
+```
+
+## Structure
+
+```
+frontend/
+├── index.html
+└── src/
+    ├── variables.css       Design tokens (colours, fonts, radius) - single source of truth
+    ├── data/
+    │   ├── contact.ts      Phone, email, LinkedIn, GitHub, Formspree ID
+    │   └── projects.json   Project list
+    ├── pages/              Index (home + about), Projects, Contact, CV, NotFound
+    └── components/
+        ├── ContactDock.tsx Fixed contact icons, bottom right of every page
+        └── ui/             shadcn components
+```
+
+## Configuration
+
+Contact details and the Formspree form ID are all in `frontend/src/data/contact.ts`.
+
+## Still to do
+
+- Replace `/placeholder.svg` in the About section with a cut-out photo (transparent PNG)
+- Write the About copy and fill in the three quick facts
+- Add projects to `frontend/src/data/projects.json`
+- Add CV pages to `frontend/public/` and reference them in `CVPage.tsx`
+
+## Credits
+
+The initial layout was adapted from a portfolio template. All content, styling and
+configuration are my own.

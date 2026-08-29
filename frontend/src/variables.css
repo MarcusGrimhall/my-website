@@ -1,0 +1,97 @@
+/* ============================================
+   Design tokens - single source of truth.
+   Both the hand-written component CSS and the
+   Tailwind config read these directly.
+   ============================================ */
+
+:root {
+    /* Colors - dark indigo */
+    --background: #0f1020;
+    /* Deep night indigo */
+    --foreground: #eceafd;
+    /* Near-white lavender */
+
+    --card: #1a1b32;
+    --card-foreground: #eceafd;
+
+    --popover: #161730;
+    --popover-foreground: #eceafd;
+
+    --primary: #8b7cf6;
+    /* Violet accent */
+    --primary-foreground: #0f1020;
+
+    --secondary: #262845;
+    --secondary-foreground: #eceafd;
+
+    --muted: #1f2140;
+    --muted-foreground: #a9a7c8;
+    /* Lavender grey */
+
+    --accent: #22d3ee;
+    /* Cyan pop for arrows/highlights */
+    --accent-foreground: #0f1020;
+
+    --destructive: #f87171;
+    --destructive-foreground: #0f1020;
+
+    --border: #2c2e4f;
+    --input: #1a1b32;
+    --ring: #8b7cf6;
+
+    --sidebar-background: #0f1020;
+    --sidebar-foreground: #eceafd;
+    --sidebar-primary: #8b7cf6;
+    --sidebar-primary-foreground: #0f1020;
+    --sidebar-accent: #262845;
+    --sidebar-accent-foreground: #eceafd;
+    --sidebar-border: #2c2e4f;
+    --sidebar-ring: #8b7cf6;
+
+    /* Radius */
+    --radius: 0.5rem;
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    /* Typography */
+    --font-heading: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Effects */
+    --glow-primary: 0 0 40px rgba(139, 124, 246, 0.28);
+    --glow-accent: 0 0 40px rgba(34, 211, 238, 0.25);
+}
+
+/* Base Styles */
+body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-heading);
+}
+
+::selection {
+    background: rgba(139, 124, 246, 0.45);
+    color: #ffffff;
+}
+
+/* Utilities */
+.text-gradient {
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    background-image: linear-gradient(135deg, var(--primary), var(--accent));
+}

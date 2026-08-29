@@ -1,0 +1,10 @@
+/* Projects Page Styles */
+.projects-page {
+    background: radial-gradient(circle at 50% 50%, #1c1d3d 0%, #0f1020 100%);
+    min-height: 100vh;
+}
+
+.projects-page-content {
+    padding-top: 5rem;
+    /* pt-20 */
+}

@@ -1,0 +1,139 @@
+.contact-dock {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+/* Icon row */
+.contact-dock-icons {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.contact-dock-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.contact-dock-btn:hover {
+    background-color: var(--secondary);
+    color: var(--foreground);
+    transform: translateY(-2px);
+}
+
+.contact-dock-btn:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.contact-dock-btn-active {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.contact-dock-btn-active:hover {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+/* Popover panel */
+.contact-dock-panel {
+    width: 17rem;
+    max-width: calc(100vw - 3rem);
+    padding: 0.875rem;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.contact-dock-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.625rem;
+}
+
+.contact-dock-panel-title {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+}
+
+.contact-dock-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.contact-dock-close:hover {
+    background-color: var(--secondary);
+    color: var(--foreground);
+}
+
+.contact-dock-value {
+    display: block;
+    font-size: 0.9375rem;
+    color: var(--foreground);
+    text-decoration: none;
+    word-break: break-word;
+    transition: color 0.2s ease;
+}
+
+a.contact-dock-value:hover {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+a.contact-dock-value:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+}
+
+.contact-dock-value-empty {
+    color: var(--muted-foreground);
+    font-style: italic;
+}
+
+@media (max-width: 640px) {
+    .contact-dock {
+        right: 1rem;
+        bottom: 1rem;
+    }
+
+    .contact-dock-btn {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+}
