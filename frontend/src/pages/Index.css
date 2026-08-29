@@ -5,14 +5,3 @@
     display: flex;
     flex-direction: column;
 }
-
-/* Chat takes over the viewport and must not scroll. */
-.index-page-chat {
-    height: 100vh;
-    overflow: hidden;
-}
-
-/* Offset anchor scrolling so the fixed navbar does not cover the heading. */
-#about {
-    scroll-margin-top: 5rem;
-}

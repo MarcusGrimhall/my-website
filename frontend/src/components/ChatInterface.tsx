@@ -12,10 +12,13 @@ interface Message {
 
 interface ChatInterfaceProps {
     initialMessage?: string;
-    onBack: () => void;
+    /** Omitted when the chat is embedded in a page rather than taking it over. */
+    onBack?: () => void;
+    /** Render inline inside a section instead of as a full-screen overlay. */
+    embedded?: boolean;
 }
 
-const ChatInterface = ({ initialMessage, onBack }: ChatInterfaceProps) => {
+const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfaceProps) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState("");
     const [isTyping, setIsTyping] = useState(false);
@@ -79,15 +82,19 @@ const ChatInterface = ({ initialMessage, onBack }: ChatInterfaceProps) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
-            className="chat-interface"
+            className={embedded ? "chat-interface chat-interface-embedded" : "chat-interface"}
         >
             {/* Blurred chat content beneath the overlay */}
             <div className="chat-blur-wrapper">
                 <header className="chat-header">
-                    <button onClick={onBack} className="chat-back-btn" aria-label="Tillbaka">
-                        <ArrowLeft size={20} />
-                        <span>Back</span>
-                    </button>
+                    {onBack ? (
+                        <button onClick={onBack} className="chat-back-btn" aria-label="Tillbaka">
+                            <ArrowLeft size={20} />
+                            <span>Back</span>
+                        </button>
+                    ) : (
+                        <div className="chat-header-spacer" />
+                    )}
                     <div className="chat-header-title">
                         <Sparkles className="chat-header-icon" size={18} />
                         <span>Marcus's twin</span>
@@ -170,10 +177,12 @@ const ChatInterface = ({ initialMessage, onBack }: ChatInterfaceProps) => {
                         Marcus's AI twin is currently in training.<br />
                         Check back soon!
                     </p>
-                    <button onClick={onBack} className="coming-soon-back-btn">
-                        <ArrowLeft size={16} />
-                        Go back
-                    </button>
+                    {onBack && (
+                        <button onClick={onBack} className="coming-soon-back-btn">
+                            <ArrowLeft size={16} />
+                            Go back
+                        </button>
+                    )}
                 </motion.div>
             </div>
         </motion.div>

@@ -1,67 +1,107 @@
 import { motion } from "framer-motion";
 import "./About.css";
 
+/* TODO: byt ut allt innehall har mot ditt eget */
+const skills = [
+  "TypeScript",
+  "React",
+  "Node.js",
+  "Python",
+  "SQL",
+  "Git",
+];
+
+const experience = [
+  { role: "Role title", place: "Company", period: "2024 - now" },
+  { role: "Role title", place: "Company", period: "2022 - 2024" },
+];
+
+const education = [
+  { degree: "Degree", place: "University", period: "2019 - 2022" },
+];
+
 const About = () => {
   return (
     <section id="about" className="about-section">
       <div className="about-container">
         <div className="about-grid">
-          {/* Left: greeting and info */}
+          {/* Left: portrait and text */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6 }}
-            className="about-content-wrapper"
+            className="about-main"
           >
-            <div className="about-header">
-              <p className="about-label">About</p>
-              <h2 className="about-heading">
-                Hi, I'm <span className="text-gradient">Marcus</span>
-              </h2>
-            </div>
-
-            {/* TODO: byt ut mot din egen text */}
-            <p className="about-text">
-              Placeholder text. This is where a couple of sentences about who you
-              are, what you build and what you are drawn to will go.
-            </p>
-            <p className="about-text about-text-secondary">
-              A second paragraph for background, studies or what you are working
-              on right now.
-            </p>
-
-            <dl className="about-facts">
-              <div className="about-fact">
-                <dt className="about-fact-label">Based in</dt>
-                <dd className="about-fact-value">TODO</dd>
-              </div>
-              <div className="about-fact">
-                <dt className="about-fact-label">Focus</dt>
-                <dd className="about-fact-value">TODO</dd>
-              </div>
-              <div className="about-fact">
-                <dt className="about-fact-label">Currently</dt>
-                <dd className="about-fact-value">TODO</dd>
-              </div>
-            </dl>
-          </motion.div>
-
-          {/* Right: cut-out portrait */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="about-image-wrapper"
-          >
-            {/* TODO: lagg en frilagd PNG med transparent bakgrund i frontend/public/ */}
+            {/* TODO: lagg ett foto pa dig i frontend/public/ och peka hit */}
             <img
               src="/placeholder.svg"
               alt="Marcus Grimhall"
-              className="about-image"
+              className="about-portrait"
             />
+
+            <p className="about-label">About</p>
+            <h1 className="about-heading">
+              A bit about <span className="text-gradient">me</span>
+            </h1>
+
+            <p className="about-text">
+              Placeholder text. A couple of sentences about who you are, what you
+              enjoy building and what kind of problems you like to work on.
+            </p>
+            <p className="about-text">
+              A second paragraph for background, what you are doing right now and
+              what you are looking for next.
+            </p>
           </motion.div>
+
+          {/* Right: quick reference */}
+          <motion.aside
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="about-sidebar"
+          >
+            <div className="about-card">
+              <h2 className="about-card-title">Skills</h2>
+              <ul className="about-tags">
+                {skills.map((skill) => (
+                  <li key={skill} className="about-tag">
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="about-card">
+              <h2 className="about-card-title">Experience</h2>
+              <ul className="about-entries">
+                {experience.map((item) => (
+                  <li key={`${item.role}-${item.period}`} className="about-entry">
+                    <span className="about-entry-role">{item.role}</span>
+                    <span className="about-entry-meta">
+                      {item.place} · {item.period}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="about-card">
+              <h2 className="about-card-title">Education</h2>
+              <ul className="about-entries">
+                {education.map((item) => (
+                  <li key={item.degree} className="about-entry">
+                    <span className="about-entry-role">{item.degree}</span>
+                    <span className="about-entry-meta">
+                      {item.place} · {item.period}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.aside>
         </div>
       </div>
     </section>

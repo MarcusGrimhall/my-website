@@ -29,11 +29,15 @@ frontend/
     ├── data/
     │   ├── contact.ts      Phone, email, LinkedIn, GitHub, Formspree ID
     │   └── projects.json   Project list
-    ├── pages/              Index (home + about), Projects, Contact, CV, NotFound
+    ├── pages/              Index, About, Projects, Contact, CV, NotFound
     └── components/
-        ├── ContactDock.tsx Fixed contact icons, bottom right of every page
-        └── ui/             shadcn components
+        ├── ContactDock.tsx   Fixed contact icons, bottom right of every page
+        ├── ChatInterface.tsx AI chat mock-up, embedded at the foot of /about
+        └── ui/               shadcn components
 ```
+
+Four tabs: Home, Projects, About, Contact. The home page is a short intro only;
+everything about me lives on `/about`, with the chatbot below it.
 
 ## Configuration
 

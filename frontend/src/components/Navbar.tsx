@@ -7,14 +7,12 @@ import "./Navbar.css";
 interface NavItem {
   label: string;
   path: string;
-  /** Anchor section on the home page rather than its own route. */
-  hash?: string;
 }
 
 const navItems: NavItem[] = [
   { label: "Home", path: "/" },
   { label: "Projects", path: "/projects" },
-  { label: "About", path: "/#about", hash: "about" },
+  { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];
 
@@ -22,29 +20,8 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
-  const isItemActive = (item: NavItem) => {
-    if (item.hash) {
-      return location.pathname === "/" && location.hash === `#${item.hash}`;
-    }
-    if (item.path === "/") {
-      return location.pathname === "/" && location.hash === "";
-    }
-    return location.pathname === item.path;
-  };
-
-  // Already on the home page: scroll straight to the section, since
-  // navigating to the same location would not re-trigger the router.
-  const handleHashClick = (item: NavItem) => {
-    setIsOpen(false);
-    if (item.hash && location.pathname === "/") {
-      document
-        .getElementById(item.hash)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
   const renderLink = (item: NavItem, mobile: boolean) => {
-    const isActive = isItemActive(item);
+    const isActive = location.pathname === item.path;
     const base = mobile ? "mobile-nav-link" : "nav-item-link";
     const className = isActive
       ? `${base} ${base}-active`
@@ -55,7 +32,7 @@ const Navbar = () => {
         <Link
           to={item.path}
           className={className}
-          onClick={() => (item.hash ? handleHashClick(item) : setIsOpen(false))}
+          onClick={() => setIsOpen(false)}
         >
           {isActive && !mobile && (
             <motion.span
