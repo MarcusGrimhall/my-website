@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Send, User, Sparkles, ArrowUpRight } from "lucide-react";
-import { findAnswer, suggestedEntries } from "../lib/retrieval";
+import { suggestedEntries } from "../lib/retrieval";
+import { getPortfolioReply, type AssistantContext } from "../lib/portfolioAssistant";
 import type { KnowledgeLink } from "../data/knowledge";
 import "./ChatInterface.css";
 
@@ -22,11 +23,8 @@ interface ChatInterfaceProps {
     embedded?: boolean;
 }
 
-const NO_ANSWER =
-    "I don't have anything on that yet. Try asking about my background, skills, experience, projects, or how to get in touch.";
-
 const WELCOME =
-    "Ask me about Marcus - his background, skills, experience or projects. Answers come from a small knowledge base he wrote himself, so this never makes things up.";
+    "Hej! Jag är Marcus portfolioassistent. Fråga mig om Marcus, hur hemsidan är byggd eller hur du kommer i kontakt med honom.";
 
 /** Small delay before answering; instant replies read as broken. */
 const THINKING_MS = 320;
@@ -38,6 +36,7 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
     const [hasAsked, setHasAsked] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const timeoutRef = useRef<number | null>(null);
+    const contextRef = useRef<AssistantContext>({ topicIds: [] });
 
     const addMessage = useCallback(
         (text: string, sender: "user" | "bot", links?: KnowledgeLink[]) => {
@@ -58,7 +57,7 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
     const ask = useCallback(
         (question: string) => {
             const trimmed = question.trim();
-            if (!trimmed) return;
+            if (!trimmed || isTyping) return;
 
             setHasAsked(true);
             addMessage(trimmed, "user");
@@ -66,16 +65,13 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
 
             if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
             timeoutRef.current = window.setTimeout(() => {
-                const result = findAnswer(trimmed);
-                if (result) {
-                    addMessage(result.entry.answer, "bot", result.entry.links);
-                } else {
-                    addMessage(NO_ANSWER, "bot");
-                }
+                const reply = getPortfolioReply(trimmed, contextRef.current);
+                contextRef.current = reply.context;
+                addMessage(reply.text, "bot", reply.links);
                 setIsTyping(false);
             }, THINKING_MS);
         },
-        [addMessage]
+        [addMessage, isTyping]
     );
 
     // Greeting on mount, then any question passed in from outside.
@@ -124,7 +120,7 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
                     )}
                     <div className="chat-header-title">
                         <Sparkles className="chat-header-icon" size={18} />
-                        <span>Ask about Marcus</span>
+                        <span>Fråga om Marcus</span>
                     </div>
                     <div className="chat-header-spacer" />
                 </header>
@@ -215,14 +211,15 @@ const ChatInterface = ({ initialMessage, onBack, embedded = false }: ChatInterfa
                             type="text"
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
-                            placeholder="Ask a question..."
+                            placeholder="Fråga något om Marcus..."
                             className="chat-input-field"
                             aria-label="Ask a question"
+                            disabled={isTyping}
                         />
                         <button
                             type="submit"
                             className="chat-send-btn"
-                            disabled={!inputValue.trim()}
+                            disabled={!inputValue.trim() || isTyping}
                             aria-label="Send"
                         >
                             <Send size={20} />

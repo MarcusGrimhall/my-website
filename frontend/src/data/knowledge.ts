@@ -28,6 +28,8 @@ export interface KnowledgeEntry {
     keywords: string[];
     /** Svaret som visas ordagrant. */
     answer: string;
+    /** Valfri svensk version av svaret. */
+    answerSv?: string;
     links?: KnowledgeLink[];
     /** Visas som klickbart forslag i chatten. */
     suggested?: boolean;
@@ -45,7 +47,9 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
         ],
         keywords: ["about", "intro", "introduction", "bio", "background", "om"],
         answer:
-            "I'm Marcus Grimhall, a Swedish-based developer. This is a placeholder answer - replace it in src/data/knowledge.ts with a couple of sentences about who you are and what you build.",
+            "Marcus Grimhall is a developer based in Sweden. The assistant can tell visitors more as verified information is added to the website.",
+        answerSv:
+            "Marcus Grimhall är en svensk utvecklare. Assistenten kan berätta mer om honom i takt med att verifierad information läggs till på hemsidan.",
         links: [{ label: "More about me", to: "/about" }],
         suggested: true,
     },
@@ -179,6 +183,8 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
         ],
         answer:
             "The quickest way is the contact form, or the icons in the bottom right of any page - phone, email, LinkedIn and GitHub are all there.",
+        answerSv:
+            "Det snabbaste sättet är kontaktformuläret eller ikonerna längst ned till höger på sidan. Där finns telefon, e-post, LinkedIn och GitHub.",
         links: [{ label: "Contact form", to: "/contact" }],
         suggested: true,
     },
@@ -282,5 +288,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
         ],
         answer:
             "Vite, React and TypeScript, styled with Tailwind and a set of CSS design tokens. This chat is a keyword search over a small hand-written knowledge base - it runs entirely in your browser, with no server and no AI model behind it.",
+        answerSv:
+            "Hemsidan är byggd med Vite, React och TypeScript och stylad med Tailwind och CSS-variabler. Assistenten söker i en handskriven kunskapsbas och körs helt i webbläsaren utan server eller extern AI-modell.",
     },
 ];

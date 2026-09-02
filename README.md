@@ -19,6 +19,13 @@ npm run lint
 npm run test
 ```
 
+## GitHub Pages
+
+The workflow in `.github/workflows/deploy-pages.yml` builds and publishes the
+site on every push to `main`. In the GitHub repository, open **Settings → Pages**
+and select **GitHub Actions** as the deployment source. The project site will be
+available at `https://marcusgrimhall.github.io/my-website/`.
+
 ## Structure
 
 ```
@@ -42,6 +49,10 @@ everything about me lives on `/about`, with the chatbot below it.
 ## Configuration
 
 Contact details and the Formspree form ID are all in `frontend/src/data/contact.ts`.
+
+The portfolio assistant uses the verified entries in
+`frontend/src/data/knowledge.ts`. It runs entirely in the visitor's browser,
+requires no API key and has no per-message cost.
 
 ## Still to do
 

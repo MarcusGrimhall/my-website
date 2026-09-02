@@ -16,7 +16,7 @@ const STOPWORDS = new Set([
     "i", "in", "is", "it", "its", "me", "my", "of", "on", "or", "she", "so",
     "some", "tell", "that", "the", "their", "them", "then", "there", "these",
     "they", "this", "to", "us", "was", "we", "were", "what", "when", "where",
-    "which", "who", "why", "will", "with", "would", "you", "your",
+    "which", "who", "why", "will", "with", "would", "you", "your", "marcus",
     // Swedish
     "att", "av", "de", "den", "det", "du", "en", "ett", "for", "har", "hur",
     "jag", "kan", "med", "mig", "min", "mina", "och", "om", "pa", "som", "till",
@@ -113,6 +113,7 @@ const buildDocument = (entry: KnowledgeEntry): IndexedDocument => {
             ...entry.questions,
             ...entry.keywords,
             entry.answer,
+            entry.answerSv ?? "",
         ].join(" ")
     );
 
@@ -251,4 +252,6 @@ export const findAnswer = (query: string): SearchResult | null => {
 
 /** Entries flagged as suggested, for the starter chips in the chat. */
 export const suggestedEntries = (): KnowledgeEntry[] =>
-    KNOWLEDGE.filter((entry) => entry.suggested);
+    KNOWLEDGE.filter(
+        (entry) => entry.suggested && !entry.answer.toLowerCase().includes("placeholder")
+    );
